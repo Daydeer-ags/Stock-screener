@@ -94,35 +94,44 @@ def defaults():
     return {'tickers':DEFAULT_TICKERS}
 
 
+# Local symbol directory: search does not call Yahoo Finance.
+# Yahoo Finance remains the source for prices and historical market data.
+STOCK_DIRECTORY = [{"symbol":"AAPL","name":"Apple","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"MSFT","name":"Microsoft","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"NVDA","name":"Nvidia","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"AMZN","name":"Amazon","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"GOOGL","name":"Alphabet Class A","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"GOOG","name":"Alphabet Class C","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"META","name":"Meta Platforms","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"AVGO","name":"Broadcom","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"AMD","name":"Advanced Micro Devices","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"INTC","name":"Intel","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"QCOM","name":"Qualcomm","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"MU","name":"Micron Technology","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"TSM","name":"Taiwan Semiconductor Manufacturing","exchange":"NYSE","type":"EQUITY"},{"symbol":"ASML","name":"ASML Holding","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"ARM","name":"Arm Holdings","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"MRVL","name":"Marvell Technology","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"ORCL","name":"Oracle","exchange":"NYSE","type":"EQUITY"},{"symbol":"PLTR","name":"Palantir Technologies","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"SNOW","name":"Snowflake","exchange":"NYSE","type":"EQUITY"},{"symbol":"NET","name":"Cloudflare","exchange":"NYSE","type":"EQUITY"},{"symbol":"CRWD","name":"CrowdStrike","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"DDOG","name":"Datadog","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"NOW","name":"ServiceNow","exchange":"NYSE","type":"EQUITY"},{"symbol":"ADBE","name":"Adobe","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"CRM","name":"Salesforce","exchange":"NYSE","type":"EQUITY"},{"symbol":"TSLA","name":"Tesla","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"NFLX","name":"Netflix","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"UBER","name":"Uber Technologies","exchange":"NYSE","type":"EQUITY"},{"symbol":"SHOP","name":"Shopify","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"MELI","name":"MercadoLibre","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"COIN","name":"Coinbase","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"HOOD","name":"Robinhood Markets","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"XYZ","name":"Block","exchange":"NYSE","type":"EQUITY"},{"symbol":"PYPL","name":"PayPal","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"V","name":"Visa","exchange":"NYSE","type":"EQUITY"},{"symbol":"MA","name":"Mastercard","exchange":"NYSE","type":"EQUITY"},{"symbol":"BRK-B","name":"Berkshire Hathaway Class B","exchange":"NYSE","type":"EQUITY"},{"symbol":"JPM","name":"JPMorgan Chase","exchange":"NYSE","type":"EQUITY"},{"symbol":"GS","name":"Goldman Sachs","exchange":"NYSE","type":"EQUITY"},{"symbol":"WMT","name":"Walmart","exchange":"NYSE","type":"EQUITY"},{"symbol":"COST","name":"Costco","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"LLY","name":"Eli Lilly","exchange":"NYSE","type":"EQUITY"},{"symbol":"JNJ","name":"Johnson & Johnson","exchange":"NYSE","type":"EQUITY"},{"symbol":"KO","name":"Coca-Cola","exchange":"NYSE","type":"EQUITY"},{"symbol":"XOM","name":"Exxon Mobil","exchange":"NYSE","type":"EQUITY"},{"symbol":"CVX","name":"Chevron","exchange":"NYSE","type":"EQUITY"},{"symbol":"ALAB","name":"Astera Labs","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"ASTF","name":"AstroForge","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"IONQ","name":"IonQ","exchange":"NYSE","type":"EQUITY"},{"symbol":"RGTI","name":"Rigetti Computing","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"QBTS","name":"D-Wave Quantum","exchange":"NYSE","type":"EQUITY"},{"symbol":"QUBT","name":"Quantum Computing Inc","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"QNC.V","name":"Quantum eMotion","exchange":"TSXV","type":"EQUITY"},{"symbol":"RKLB","name":"Rocket Lab","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"ASTS","name":"AST SpaceMobile","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"RDW","name":"Redwire","exchange":"NYSE","type":"EQUITY"},{"symbol":"LUNR","name":"Intuitive Machines","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"PL","name":"Planet Labs","exchange":"NYSE","type":"EQUITY"},{"symbol":"IREN","name":"IREN","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"APLD","name":"Applied Digital","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"CIFR","name":"Cipher Mining","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"CLSK","name":"CleanSpark","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"CORZ","name":"Core Scientific","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"WULF","name":"TeraWulf","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"ONDS","name":"Ondas Holdings","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"AVAV","name":"AeroVironment","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"KTOS","name":"Kratos Defense","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"VRT","name":"Vertiv","exchange":"NYSE","type":"EQUITY"},{"symbol":"SMCI","name":"Super Micro Computer","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"NBIS","name":"Nebius Group","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"TEM","name":"Tempus AI","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"SOUN","name":"SoundHound AI","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"AI","name":"C3.ai","exchange":"NYSE","type":"EQUITY"},{"symbol":"TE","name":"T1 Energy","exchange":"NYSE","type":"EQUITY"},{"symbol":"SMR","name":"NuScale Power","exchange":"NYSE","type":"EQUITY"},{"symbol":"OKLO","name":"Oklo","exchange":"NYSE","type":"EQUITY"},{"symbol":"CCJ","name":"Cameco","exchange":"NYSE","type":"EQUITY"},{"symbol":"NNE","name":"Nuclear Energy","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"MP","name":"MP Materials","exchange":"NYSE","type":"EQUITY"},{"symbol":"B","name":"Barrick Mining","exchange":"NYSE","type":"EQUITY"},{"symbol":"NEM","name":"Newmont","exchange":"NYSE","type":"EQUITY"},{"symbol":"HUT","name":"Hut 8","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"BTDR","name":"Bitdeer Technologies","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"SIVE.ST","name":"Sivers Semiconductors","exchange":"STO","type":"EQUITY"},{"symbol":"NOVO-B.CO","name":"Novo Nordisk","exchange":"Copenhagen","type":"EQUITY"},{"symbol":"VWS.CO","name":"Vestas Wind Systems","exchange":"Copenhagen","type":"EQUITY"},{"symbol":"NKT.CO","name":"NKT","exchange":"Copenhagen","type":"EQUITY"},{"symbol":"DSV.CO","name":"DSV","exchange":"Copenhagen","type":"EQUITY"},{"symbol":"ORSTED.CO","name":"Ørsted","exchange":"Copenhagen","type":"EQUITY"},{"symbol":"MAERSK-B.CO","name":"A.P. Møller - Mærsk B","exchange":"Copenhagen","type":"EQUITY"},{"symbol":"COLO-B.CO","name":"Coloplast B","exchange":"Copenhagen","type":"EQUITY"},{"symbol":"DANSKE.CO","name":"Danske Bank","exchange":"Copenhagen","type":"EQUITY"},{"symbol":"JYSK.CO","name":"Jyske Bank","exchange":"Copenhagen","type":"EQUITY"},{"symbol":"TRYG.CO","name":"Tryg","exchange":"Copenhagen","type":"EQUITY"},{"symbol":"GMAB.CO","name":"Genmab","exchange":"Copenhagen","type":"EQUITY"},{"symbol":"DEMANT.CO","name":"Demant","exchange":"Copenhagen","type":"EQUITY"},{"symbol":"PNDORA.CO","name":"Pandora","exchange":"Copenhagen","type":"EQUITY"},{"symbol":"ROCK-B.CO","name":"Rockwool B","exchange":"Copenhagen","type":"EQUITY"},{"symbol":"CARL-B.CO","name":"Carlsberg B","exchange":"Copenhagen","type":"EQUITY"},{"symbol":"ISS.CO","name":"ISS","exchange":"Copenhagen","type":"EQUITY"},{"symbol":"AMBU-B.CO","name":"Ambu B","exchange":"Copenhagen","type":"EQUITY"},{"symbol":"BAVA.CO","name":"Bavarian Nordic","exchange":"Copenhagen","type":"EQUITY"},{"symbol":"FLS.CO","name":"FLSmidth","exchange":"Copenhagen","type":"EQUITY"},{"symbol":"ALK-B.CO","name":"ALK-Abelló B","exchange":"Copenhagen","type":"EQUITY"},{"symbol":"SYDB.CO","name":"Sydbank","exchange":"Copenhagen","type":"EQUITY"},{"symbol":"SPNO.CO","name":"Spar Nord Bank","exchange":"Copenhagen","type":"EQUITY"},{"symbol":"TRMD","name":"TORM","exchange":"NASDAQ","type":"EQUITY"},{"symbol":"DNORD.CO","name":"D/S Norden","exchange":"Copenhagen","type":"EQUITY"},{"symbol":"EQNR","name":"Equinor","exchange":"NYSE","type":"EQUITY"},{"symbol":"NDA-FI.HE","name":"Nordea","exchange":"Helsinki","type":"EQUITY"},{"symbol":"INVE-B.ST","name":"Investor AB B","exchange":"Stockholm","type":"EQUITY"},{"symbol":"VOLV-B.ST","name":"Volvo B","exchange":"Stockholm","type":"EQUITY"},{"symbol":"SAAB-B.ST","name":"Saab B","exchange":"Stockholm","type":"EQUITY"},{"symbol":"SPOT","name":"Spotify","exchange":"NYSE","type":"EQUITY"},{"symbol":"ERIC-B.ST","name":"Ericsson B","exchange":"Stockholm","type":"EQUITY"},{"symbol":"KOG.OL","name":"Kongsberg Gruppen","exchange":"Oslo","type":"EQUITY"},{"symbol":"ATCO-A.ST","name":"Atlas Copco A","exchange":"Stockholm","type":"EQUITY"},{"symbol":"SPY","name":"SPDR S&P 500 ETF Trust","exchange":"NYSE Arca","type":"ETF"},{"symbol":"QQQ","name":"Invesco QQQ Trust","exchange":"NASDAQ","type":"ETF"},{"symbol":"VOO","name":"Vanguard S&P 500 ETF","exchange":"NYSE Arca","type":"ETF"},{"symbol":"IVV","name":"iShares Core S&P 500 ETF","exchange":"NYSE Arca","type":"ETF"},{"symbol":"VTI","name":"Vanguard Total Stock Market ETF","exchange":"NYSE Arca","type":"ETF"},{"symbol":"URTH","name":"iShares MSCI World ETF","exchange":"NYSE Arca","type":"ETF"},{"symbol":"SOXX","name":"iShares Semiconductor ETF","exchange":"NASDAQ","type":"ETF"},{"symbol":"SMH","name":"VanEck Semiconductor ETF","exchange":"NASDAQ","type":"ETF"},{"symbol":"ARKK","name":"ARK Innovation ETF","exchange":"NYSE Arca","type":"ETF"},{"symbol":"BOTZ","name":"Global X Robotics & AI ETF","exchange":"NASDAQ","type":"ETF"},{"symbol":"IWM","name":"iShares Russell 2000 ETF","exchange":"NYSE Arca","type":"ETF"}]
+
 @app.get('/api/search')
 def search_stocks(q: str = Query(..., min_length=1, max_length=80)):
-    """Search Yahoo Finance by company name or ticker and return selectable symbols."""
-    query = q.strip()
+    """Search the local company/ticker directory; no external request is made."""
+    import unicodedata
+    query = unicodedata.normalize('NFKD', q.strip().casefold())
+    query = ''.join(ch for ch in query if not unicodedata.combining(ch))
     if not query:
         return {'results': []}
-    try:
-        search = yf.Search(query, max_results=10, news_count=0, lists_count=0)
-        if isinstance(search, dict):
-            quotes = search.get('quotes', [])
+
+    def norm(value):
+        value = unicodedata.normalize('NFKD', str(value).casefold())
+        return ''.join(ch for ch in value if not unicodedata.combining(ch))
+
+    matches = []
+    for item in STOCK_DIRECTORY:
+        name = norm(item['name'])
+        symbol = norm(item['symbol'])
+        words = name.split()
+        if query == symbol:
+            rank = 0
+        elif symbol.startswith(query):
+            rank = 1
+        elif name.startswith(query):
+            rank = 2
+        elif any(word.startswith(query) for word in words):
+            rank = 3
+        elif query in name or query in symbol:
+            rank = 4
         else:
-            quotes = getattr(search, 'quotes', []) or []
-        results = []
-        seen = set()
-        for item in quotes:
-            if not isinstance(item, dict):
-                continue
-            symbol = (item.get('symbol') or '').strip().upper()
-            quote_type = (item.get('quoteType') or '').upper()
-            if not symbol or symbol in seen or quote_type not in ('EQUITY', 'ETF'):
-                continue
-            seen.add(symbol)
-            name = item.get('shortname') or item.get('longname') or item.get('displayName') or symbol
-            exchange = item.get('exchDisp') or item.get('exchange') or ''
-            results.append({'symbol': symbol, 'name': str(name), 'exchange': str(exchange), 'type': quote_type})
-        return {'results': results}
-    except Exception as exc:
-        print(f'Stock search failed for {query!r}: {exc}', flush=True)
-        raise HTTPException(502, 'Aktiesøgningen kunne ikke gennemføres lige nu. Prøv igen om lidt.')
+            continue
+        matches.append((rank, item['name'].casefold(), item))
+
+    matches.sort(key=lambda x: (x[0], x[1]))
+    return {'results': [item for _, _, item in matches[:15]]}
 
 @app.get('/api/screen')
 def screen(tickers: str = Query(','.join(DEFAULT_TICKERS))):
@@ -181,4 +190,3 @@ def screen(tickers: str = Query(','.join(DEFAULT_TICKERS))):
 @app.get('/health')
 def health():
     return {'status':'ok'}
-
