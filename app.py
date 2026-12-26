@@ -138,6 +138,70 @@ def search_stocks(q: str = Query(..., min_length=1, max_length=80)):
     matches.sort(key=lambda x: (x[0], x[1]))
     return {'results': [item for _, _, item in matches[:15]]}
 
+# Daily market data providers. Keep Yahoo ticker format in the UI.
+_provider_cache = {}
+
+def provider_json(base, params):
+    url = base + '?' + urllib.parse.urlencode(params)
+    request = urllib.request.Request(url, headers={'User-Agent': 'StockScreener/1.0'})
+    try:
+        with urllib.request.urlopen(request, timeout=25) as response:
+            return json.loads(response.read().decode('utf-8'))
+    except urllib.error.HTTPError as exc:
+        raise RuntimeError(f'Dataleverandør svarede HTTP {exc.code}') from None
+    except Exception:
+        raise RuntimeError('Kunne ikke kontakte dataleverandøren') from None
+
+def fetch_provider_history(ticker):
+    markets = {'.CO': 'XCSE', '.ST': 'XSTO', '.OL': 'XOSL', '.HE': 'XHEL'}
+    suffix = next((s for s in markets if ticker.endswith(s)), None)
+    if suffix:
+        mic = markets[suffix]
+        key = os.getenv('SPARCERO_API_KEY')
+        if not key:
+            raise RuntimeError('SPARCERO_API_KEY mangler')
+        symbol = ticker[:-len(suffix)]
+        cache_key = (symbol, mic)
+        isin = _provider_cache.get(cache_key)
+        if not isin:
+            mapping = provider_json('https://mapper.sparcero.com/api/1.0/ticker/' + urllib.parse.quote(symbol, safe=''), {'mic': mic, 'api_key': key})
+            isins = mapping.get('isins') or []
+            if mapping.get('ambiguous') or len(isins) != 1:
+                raise RuntimeError('Ingen entydig ISIN for ticker og børs')
+            isin = isins[0]
+            _provider_cache[cache_key] = isin
+        history = provider_json('https://mifid.sparcero.com/api/1.0/cgi/eod/', {'isin': isin, 'operatingVenue': mic, 'api_key': key})
+        if not isinstance(history, dict) or not history:
+            raise RuntimeError('Ingen historik fra Sparcero')
+        currency, bars = next(iter(history.items()))
+        if not isinstance(bars, dict):
+            raise RuntimeError('Ukendt kursformat fra Sparcero')
+        records = []
+        for date, bar in bars.items():
+            if isinstance(bar, dict):
+                records.append({'Date': date, 'Close': bar.get('c'), 'Volume': bar.get('v')})
+        df = pd.DataFrame(records)
+        if df.empty:
+            raise RuntimeError('Ingen kursrækker fra Sparcero')
+        df['Date'] = pd.to_datetime(df['Date'], errors='coerce')
+        df['Close'] = pd.to_numeric(df['Close'], errors='coerce')
+        df['Volume'] = pd.to_numeric(df['Volume'], errors='coerce')
+        df = df.dropna(subset=['Date', 'Close']).sort_values('Date').set_index('Date')
+        return df, currency, 'Sparcero'
+    key = os.getenv('TWELVE_DATA_API_KEY')
+    if not key:
+        raise RuntimeError('TWELVE_DATA_API_KEY mangler')
+    payload = provider_json('https://api.twelvedata.com/time_series', {'symbol': ticker, 'interval': '1day', 'outputsize': 260, 'apikey': key})
+    if payload.get('status') == 'error' or not payload.get('values'):
+        raise RuntimeError('Twelve Data returnerede ingen kursdata')
+    df = pd.DataFrame(payload['values']).rename(columns={'datetime':'Date', 'close':'Close', 'volume':'Volume'})
+    df['Date'] = pd.to_datetime(df['Date'], errors='coerce')
+    df['Close'] = pd.to_numeric(df['Close'], errors='coerce')
+    if 'Volume' not in df: df['Volume'] = float('nan')
+    df['Volume'] = pd.to_numeric(df['Volume'], errors='coerce')
+    df = df.dropna(subset=['Date', 'Close']).sort_values('Date').set_index('Date')
+    return df, payload.get('meta', {}).get('currency', ''), 'Twelve Data'
+
 @app.get('/api/screen')
 def screen(tickers: str = Query(','.join(DEFAULT_TICKERS))):
     global _last_request, _blocked_until
@@ -160,21 +224,19 @@ def screen(tickers: str = Query(','.join(DEFAULT_TICKERS))):
             if wait > 0: time.sleep(wait)
             _last_request = time.time()
             try:
-                df = yf.Ticker(ticker).history(period='1y', interval='1d',
-                    auto_adjust=True, timeout=15, raise_errors=True)
+                df, currency, provider = fetch_provider_history(ticker)
                 row = analyse_frame(ticker, df)
+                if row is not None:
+                    row['currency'] = currency
+                    row['provider'] = provider
+                    row['price_date'] = df.index[-1].date().isoformat()
                 if row is None:
                     failed.append(ticker)
                     continue
                 _cache[ticker] = {'row':row, 'time':time.time()}
             except Exception as exc:
                 failed.append(ticker)
-                message = (type(exc).__name__ + ' ' + str(exc)).lower()
-                if 'ratelimit' in message or 'rate limit' in message or 'too many' in message or '429' in message:
-                    _blocked_until = time.time() + RATE_LIMIT_COOLDOWN
-                    print('Yahoo rate limit; waiting before next attempt.', flush=True)
-                else:
-                    print(f'Download failed for {ticker}: {exc}', flush=True)
+                print(f'Download failed for {ticker}: {type(exc).__name__}: {exc}', flush=True)
         results = []
         for ticker in requested:
             entry = _cache.get(ticker)
@@ -184,7 +246,7 @@ def screen(tickers: str = Query(','.join(DEFAULT_TICKERS))):
                 row['fetched_at'] = datetime.fromtimestamp(entry['time'], timezone.utc).isoformat()
                 results.append(row)
         if not results:
-            raise HTTPException(503, 'Ingen aktiedata tilgængelige. Yahoo kan have begrænset adgangen. Prøv igen senere.')
+            raise HTTPException(503, 'Ingen aktiedata tilgængelige. Se Render Logs og prøv igen senere.')
         results.sort(key=lambda x: x['score'] if x['score'] is not None else -1, reverse=True)
         return {'updated_at':datetime.now(timezone.utc).isoformat(), 'cached':not failed,
             'results':results, 'failed':failed,
