@@ -266,7 +266,7 @@ def test_data(symbol: str = Query('NVDA', min_length=1, max_length=30)):
     params = urllib.parse.urlencode({
         'symbol': symbol.strip().upper(),
         'interval': '1day',
-        'outputsize': 5,
+        'outputsize': 260,
         'apikey': api_key,
     })
     url = 'https://api.twelvedata.com/time_series?' + params
