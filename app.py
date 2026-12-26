@@ -2,6 +2,11 @@ from datetime import datetime, timezone
 import math
 import time
 import threading
+import os
+import json
+import urllib.parse
+import urllib.request
+import urllib.error
 import pandas as pd
 import yfinance as yf
 from fastapi import FastAPI, HTTPException, Query
@@ -187,6 +192,55 @@ def screen(tickers: str = Query(','.join(DEFAULT_TICKERS))):
     finally:
         _lock.release()
 
+
+@app.get('/api/test-data')
+def test_data(symbol: str = Query('NVDA', min_length=1, max_length=30)):
+    """Diagnostic endpoint: test Twelve Data without exposing the API key."""
+    api_key = os.getenv('TWELVE_DATA_API_KEY')
+    if not api_key:
+        raise HTTPException(503, 'TWELVE_DATA_API_KEY mangler i Render Environment.')
+
+    # Keep this diagnostic intentionally narrow: one daily-series request.
+    params = urllib.parse.urlencode({
+        'symbol': symbol.strip().upper(),
+        'interval': '1day',
+        'outputsize': 5,
+        'apikey': api_key,
+    })
+    url = 'https://api.twelvedata.com/time_series?' + params
+    request = urllib.request.Request(url, headers={'User-Agent': 'StockScreener/1.0'})
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            payload = json.loads(response.read().decode('utf-8'))
+    except urllib.error.HTTPError as exc:
+        # Do not return request URL or API key in error details.
+        raise HTTPException(502, f'Twelve Data svarede med HTTP {exc.code}.')
+    except Exception as exc:
+        print(f'Twelve Data test request failed: {type(exc).__name__}: {exc}', flush=True)
+        raise HTTPException(502, 'Kunne ikke kontakte Twelve Data. Se Render Logs.')
+
+    if payload.get('status') == 'error' or 'values' not in payload:
+        message = payload.get('message') or payload.get('code') or 'Ukendt API-fejl'
+        print(f'Twelve Data returned an API error for {symbol}: {message}', flush=True)
+        raise HTTPException(502, f'Twelve Data kunne ikke hente {symbol}: {message}')
+
+    values = payload.get('values') or []
+    if not values:
+        raise HTTPException(502, f'Twelve Data returnerede ingen kursrækker for {symbol}.')
+
+    latest = values[0]
+    return {
+        'provider': 'Twelve Data',
+        'symbol': payload.get('meta', {}).get('symbol', symbol.strip().upper()),
+        'exchange': payload.get('meta', {}).get('exchange'),
+        'currency': payload.get('meta', {}).get('currency'),
+        'rows_returned': len(values),
+        'latest_date': latest.get('datetime'),
+        'latest_close': latest.get('close'),
+        'test': 'success',
+    }
+
 @app.get('/health')
 def health():
     return {'status':'ok'}
+
