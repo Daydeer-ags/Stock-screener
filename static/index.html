@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Gratis aktiescreener med momentum, RSI og glidende gennemsnit.">
+  <title>Stock Screener</title>
+  <link rel="manifest" href="/static/manifest.json">
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--panel2:#172438;--line:#26364d;--muted:#91a1b7;--text:#edf3fb;--blue:#6ea8fe;--green:#39c98a;--red:#ff7373;--amber:#f2bd61}
+    *{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1220,#101b2c 60%,#0b1220);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+    .wrap{max-width:1250px;margin:auto;padding:28px 20px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#3679d8,#37c994);display:grid;place-items:center;font-size:22px;font-weight:800;color:#071321}.brand h1{font-size:23px;margin:0;letter-spacing:-.5px}.sub{color:var(--muted);font-size:13px}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--muted);font-size:12px}
+    .hero{background:linear-gradient(120deg,#172b45,#142237);border:1px solid #2b4565;border-radius:18px;padding:22px;margin-bottom:18px}.hero h2{margin:0 0 5px;font-size:20px}.hero p{margin:0;color:#aabbd0}.toolbar,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:16px}.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.input{background:#0b1524;color:var(--text);border:1px solid #34465f;border-radius:10px;padding:11px 12px;min-width:190px;outline:none}.input:focus{border-color:var(--blue)}button{border:0;border-radius:10px;padding:10px 15px;background:#2869c7;color:white;font-weight:650;cursor:pointer}button.secondary{background:#22334b;color:#dce8f8;border:1px solid #34465f}button:disabled{opacity:.5;cursor:wait}.muted{color:var(--muted)}.watch{margin-top:13px;display:flex;gap:7px;flex-wrap:wrap}.chip{background:#203149;border:1px solid #354b68;color:#dbe8f8;border-radius:999px;padding:5px 10px;font-size:12px}.chip button{padding:0 0 0 7px;background:none;color:#a9bad0;font-size:15px}
+    .status{padding:11px 13px;border-radius:10px;background:#17283d;color:#b9c9dc;margin:12px 0;font-size:13px}.status.error{background:#3a2027;color:#ffc1c1}.status.good{background:#143329;color:#a9f0cf}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:850px}th,td{text-align:right;padding:12px 10px;border-bottom:1px solid var(--line);white-space:nowrap}th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:650}th:first-child,td:first-child{text-align:left}td{font-variant-numeric:tabular-nums}tbody tr:hover{background:#172438}.ticker{font-weight:750;color:#f3f7fd}.score{display:inline-flex;min-width:38px;justify-content:center;padding:3px 8px;border-radius:7px;background:#263b57;font-weight:750}.positive{color:var(--green)}.negative{color:var(--red)}.neutral{color:var(--muted)}.foot{font-size:12px;color:var(--muted);margin-top:12px}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.sectionhead h3{margin:0;font-size:16px}.empty{text-align:center;padding:28px;color:var(--muted)}.searchbox{position:relative;flex:1;min-width:240px}.searchbox .input{width:100%}.suggestions{position:absolute;z-index:20;top:calc(100% + 6px);left:0;right:0;background:#101c2d;border:1px solid #3a506d;border-radius:12px;box-shadow:0 12px 30px #0008;max-height:320px;overflow:auto;display:none}.suggestions.show{display:block}.suggestion{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-bottom:1px solid #26364d;cursor:pointer}.suggestion:last-child{border-bottom:0}.suggestion:hover,.suggestion.active{background:#203653}.suggestion-name{font-weight:650}.suggestion-meta{font-size:12px;color:var(--muted);text-align:right}.suggestion-symbol{color:#8fbaff;font-weight:750}.search-hint{font-size:12px;color:var(--muted);margin-top:7px}
+    @media(max-width:600px){.wrap{padding:18px 12px 40px}.hero{padding:18px}.brand h1{font-size:20px}.toolbar,.panel{padding:13px}.input{flex:1;min-width:140px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <div class="brand"><div class="logo">S</div><div><h1>Stock Screener</h1><div class="sub">Momentum · vækst · teknisk styrke</div></div></div>
+      <div class="pill">Gratis version · Yahoo Finance-data</div>
+    </header>
+    <section class="hero"><h2>Find aktier med stærkt momentum</h2><p>Sortér aktier efter afkast, RSI, glidende gennemsnit og en samlet momentumscore.</p></section>
+    <section class="toolbar">
+      <div class="sectionhead"><h3>Aktieunivers</h3><span class="muted" id="count">Indlæser standardliste…</span></div>
+      <div class="controls">
+        <div class="searchbox"><input class="input" id="tickerInput" placeholder="Søg på selskabsnavn eller ticker, fx Nvidia / NVDA" maxlength="80" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions"><div class="suggestions" id="suggestions" role="listbox"></div></div>
+        <button id="addBtn">Tilføj aktie</button>
+        <button class="secondary" id="resetBtn">Nulstil liste</button>
+        <button class="secondary" id="refreshBtn">Opdater data</button>
+      </div>
+      <div class="watch" id="watchlist"></div>
+      <div class="search-hint">Søg på selskabsnavn eller ticker. Vælg et forslag for at tilføje den korrekte Yahoo Finance-ticker. Du kan også indtaste en ticker direkte.</div>
+    </section>
+    <section class="panel">
+      <div class="sectionhead"><h3>Screeningresultater</h3><span class="muted" id="updated">Ikke opdateret endnu</span></div>
+      <div id="status" class="status">Klar til at hente aktiedata. Tryk på “Opdater data”.</div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Aktie</th><th>Score</th><th>Kurs</th><th>1 uge</th><th>1 måned</th><th>3 måneder</th><th>RSI</th><th>Over MA50</th><th>Over MA200</th><th>Rel. volumen</th></tr></thead>
+          <tbody id="results"><tr><td colspan="10" class="empty">Ingen data indlæst endnu.</td></tr></tbody>
+        </table>
+      </div>
+      <div class="foot">Kurser og indikatorer er vejledende og kan være forsinkede. Scoren er en teknisk screeningsindikator – ikke en købsanbefaling.</div>
+    </section>
+  </main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const defaultFallback = ['NVDA','MSFT','AMZN','GOOGL','META','AVGO','AMD','PLTR','RKLB','IONQ','ASTS','IREN','APLD','CRWD','NET','MRVL','TSM','ASML','NOVO-B.CO','VWS.CO','NKT.CO','DSV.CO','ORSTED.CO','MAERSK-B.CO','COLO-B.CO'];
+  let defaults = defaultFallback.slice();
+  let tickers = [];
+  let loading = false;
+  let searchTimer = null;
+  let searchResults = [];
+  let activeSuggestion = -1;
+  let selectedTicker = null;
+  const saved = (() => { try { return JSON.parse(localStorage.getItem('stockScreenerTickers') || 'null'); } catch { return null; } })();
+  const fmtPct = v => v == null ? '—' : (v > 0 ? '+' : '') + Number(v).toFixed(1) + '%';
+  const pctClass = v => v == null ? 'neutral' : v > 0 ? 'positive' : v < 0 ? 'negative' : 'neutral';
+  const fmtNum = (v, d=1) => v == null ? '—' : Number(v).toFixed(d);
+  const fmtPrice = row => row.price == null ? '—' : Number(row.price).toLocaleString('da-DK',{maximumFractionDigits:2}) + (row.ticker.endsWith('.CO') ? ' DKK' : '');
+  function save(){ localStorage.setItem('stockScreenerTickers', JSON.stringify(tickers)); }
+  function renderWatch(){
+    $('count').textContent = tickers.length + ' aktier valgt';
+    $('watchlist').innerHTML = '';
+    tickers.forEach(t => { const el=document.createElement('span'); el.className='chip'; el.textContent=t; const b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label','Fjern '+t); b.textContent='×'; b.onclick=()=>{tickers=tickers.filter(x=>x!==t);save();renderWatch();}; el.appendChild(b); $('watchlist').appendChild(el); });
+  }
+  function setStatus(message, type=''){ $('status').className='status '+type; $('status').textContent=message; }
+  async function loadDefaults(){
+    try { const r=await fetch('/api/defaults'); if(!r.ok) throw new Error('HTTP '+r.status); const j=await r.json(); if(Array.isArray(j.tickers)&&j.tickers.length) defaults=j.tickers; }
+    catch(e){ console.warn('Kunne ikke hente standardlisten:',e); }
+    tickers = Array.isArray(saved) && saved.length ? saved : defaults.slice(); renderWatch();
+  }
+  function renderRows(rows){
+    const body=$('results'); body.innerHTML='';
+    if(!rows || !rows.length){ body.innerHTML='<tr><td colspan="10" class="empty">Ingen aktiedata tilgængelige endnu.</td></tr>'; return; }
+    rows.forEach(r=>{
+      const tr=document.createElement('tr');
+      const values=[
+        `<span class="ticker">${escapeHtml(r.ticker||'')}</span>`,
+        `<span class="score">${r.score==null?'—':Math.round(r.score)}</span>`,
+        escapeHtml(fmtPrice(r)),
+        `<span class="${pctClass(r.return_1w)}">${fmtPct(r.return_1w)}</span>`,
+        `<span class="${pctClass(r.return_1m)}">${fmtPct(r.return_1m)}</span>`,
+        `<span class="${pctClass(r.return_3m)}">${fmtPct(r.return_3m)}</span>`,
+        fmtNum(r.rsi),
+        r.above50==null?'—':r.above50?'Ja':'Nej',
+        r.above200==null?'—':r.above200?'Ja':'Nej',
+        r.relative_volume==null?'—':fmtNum(r.relative_volume,2)+'×'
+      ];
+      values.forEach((v,i)=>{const td=document.createElement('td');td.innerHTML=v;tr.appendChild(td);}); body.appendChild(tr);
+    });
+  }
+  function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  async function refresh(){
+    if(loading) return; if(!tickers.length){setStatus('Tilføj mindst én aktie først.','error');return;}
+    loading=true; $('refreshBtn').disabled=true; $('addBtn').disabled=true; setStatus('Henter data for '+tickers.length+' aktier. Første hentning kan tage lidt tid…');
+    try{
+      const url='/api/screen?tickers='+encodeURIComponent(tickers.join(','));
+      const response=await fetch(url,{cache:'no-store'}); const data=await response.json();
+      if(!response.ok) throw new Error(data.detail || ('HTTP '+response.status));
+      renderRows(data.results||[]);
+      const date=data.updated_at?new Date(data.updated_at).toLocaleString('da-DK'):'ukendt'; $('updated').textContent='Opdateret: '+date;
+      const failed=Array.isArray(data.failed)?data.failed:[];
+      setStatus((data.cached?'Viser cachede data. ':'Data hentet. ')+(failed.length?'Kunne ikke hente: '+failed.join(', '):'Alle tilgængelige aktier er behandlet.')+' Resultater: '+(data.results||[]).length+'.', failed.length?'':'good');
+    }catch(e){setStatus('Kunne ikke hente aktiedata: '+e.message,'error');}
+    finally{loading=false;$('refreshBtn').disabled=false;$('addBtn').disabled=false;}
+  }
+  function hideSuggestions(){ $('suggestions').classList.remove('show'); $('tickerInput').setAttribute('aria-expanded','false'); activeSuggestion=-1; }
+  function chooseSuggestion(item){ selectedTicker=item.symbol; $('tickerInput').value=item.name+' ('+item.symbol+')'; hideSuggestions(); addTicker(item.symbol); }
+  function addTicker(raw){ const t=String(raw||'').trim().toUpperCase(); if(!t)return; if(!/^[A-Z0-9.^=-]{1,24}$/.test(t)){setStatus('Vælg et søgeresultat eller indtast en gyldig ticker.','error');return;} if(tickers.includes(t)){setStatus(t+' er allerede på listen.');return;} if(tickers.length>=60){setStatus('Maksimalt 60 aktier.','error');return;} tickers.push(t);save();renderWatch();$('tickerInput').value='';selectedTicker=null;setStatus(t+' er tilføjet. Tryk på Opdater data for at hente kurser.','good'); }
+  function renderSuggestions(items){ searchResults=items; const box=$('suggestions'); box.innerHTML=''; if(!items.length){hideSuggestions();return;} items.forEach((item,index)=>{const row=document.createElement('div');row.className='suggestion';row.setAttribute('role','option');row.innerHTML='<div><div class="suggestion-name"></div><div class="suggestion-symbol"></div></div><div class="suggestion-meta"></div>';row.querySelector('.suggestion-name').textContent=item.name;row.querySelector('.suggestion-symbol').textContent=item.symbol;row.querySelector('.suggestion-meta').textContent=[item.exchange,item.type].filter(Boolean).join(' · ');row.addEventListener('mousedown',e=>{e.preventDefault();chooseSuggestion(item);});box.appendChild(row);});box.classList.add('show');$('tickerInput').setAttribute('aria-expanded','true'); }
+  async function searchStocks(query){try{const response=await fetch('/api/search?q='+encodeURIComponent(query));if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();renderSuggestions(data.results||[]);}catch(e){hideSuggestions();console.warn('Aktiesøgning fejlede:',e);}}
+  $('tickerInput').addEventListener('input',()=>{const q=$('tickerInput').value.trim();selectedTicker=null;clearTimeout(searchTimer);if(q.length<2){hideSuggestions();return;}searchTimer=setTimeout(()=>searchStocks(q),350);});
+  $('tickerInput').addEventListener('keydown',e=>{if(e.key==='ArrowDown'&&searchResults.length){e.preventDefault();activeSuggestion=Math.min(activeSuggestion+1,searchResults.length-1);[...$('suggestions').children].forEach((el,i)=>el.classList.toggle('active',i===activeSuggestion));}else if(e.key==='ArrowUp'&&searchResults.length){e.preventDefault();activeSuggestion=Math.max(0,activeSuggestion-1);[...$('suggestions').children].forEach((el,i)=>el.classList.toggle('active',i===activeSuggestion));}else if(e.key==='Enter'){e.preventDefault();if(activeSuggestion>=0&&searchResults[activeSuggestion])chooseSuggestion(searchResults[activeSuggestion]);else if(searchResults.length===1)chooseSuggestion(searchResults[0]);else if(selectedTicker)addTicker(selectedTicker);else addTicker($('tickerInput').value.trim());}else if(e.key==='Escape')hideSuggestions();});
+  document.addEventListener('click',e=>{if(!e.target.closest('.searchbox'))hideSuggestions();});
+  $('addBtn').addEventListener('click',()=>{if(selectedTicker){addTicker(selectedTicker);return;}const t=$('tickerInput').value.trim().toUpperCase();if(!t)return;if(!/^[A-Z0-9.^=-]{1,24}$/.test(t)){setStatus('Vælg et søgeresultat eller indtast en gyldig ticker.','error');return;}addTicker(t);});
+  $('resetBtn').addEventListener('click',()=>{tickers=defaults.slice();save();renderWatch();setStatus('Standardlisten er gendannet. Tryk på Opdater data for at hente kurser.');});
+  $('refreshBtn').addEventListener('click',refresh);
+  loadDefaults();
+  if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/static/sw.js').catch(()=>{}));}
+})();
+</script>
+</body>
+</html>
