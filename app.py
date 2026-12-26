@@ -240,6 +240,66 @@ def test_data(symbol: str = Query('NVDA', min_length=1, max_length=30)):
         'test': 'success',
     }
 
+
+@app.get('/api/test-sparcero')
+def test_sparcero(symbol: str = Query('NOVO-B', min_length=1, max_length=30), mic: str = Query('XCSE', min_length=3, max_length=8)):
+    """Diagnostic endpoint: resolve a ticker to ISIN and fetch one exchange's daily history."""
+    api_key = os.getenv('SPARCERO_API_KEY')
+    if not api_key:
+        raise HTTPException(503, 'SPARCERO_API_KEY mangler i Render Environment.')
+
+    headers = {'User-Agent': 'StockScreener/1.0'}
+
+    def get_json(url):
+        request = urllib.request.Request(url, headers=headers)
+        try:
+            with urllib.request.urlopen(request, timeout=25) as response:
+                return json.loads(response.read().decode('utf-8'))
+        except urllib.error.HTTPError as exc:
+            print(f'Sparcero request failed with HTTP {exc.code} for endpoint {urllib.parse.urlsplit(url).path}', flush=True)
+            raise HTTPException(502, f'Sparcero svarede med HTTP {exc.code}.')
+        except HTTPException:
+            raise
+        except Exception as exc:
+            print(f'Sparcero request failed: {type(exc).__name__}: {exc}', flush=True)
+            raise HTTPException(502, 'Kunne ikke kontakte Sparcero. Se Render Logs.')
+
+    clean_symbol = symbol.strip().upper()
+    clean_mic = mic.strip().upper()
+    resolver_query = urllib.parse.urlencode({'mic': clean_mic, 'api_key': api_key})
+    resolver_url = 'https://mapper.sparcero.com/api/1.0/ticker/' + urllib.parse.quote(clean_symbol, safe='') + '?' + resolver_query
+    mapping = get_json(resolver_url)
+    isins = mapping.get('isins') or []
+    if not isins:
+        raise HTTPException(404, f'Sparcero fandt ingen ISIN for {clean_symbol} på {clean_mic}.')
+    if mapping.get('ambiguous') or len(isins) != 1:
+        raise HTTPException(409, f'Tickeren {clean_symbol} er ikke entydig på {clean_mic}; der blev fundet {len(isins)} ISIN-numre.')
+
+    isin = isins[0]
+    history_query = urllib.parse.urlencode({'isin': isin, 'operatingVenue': clean_mic, 'api_key': api_key})
+    history_url = 'https://mifid.sparcero.com/api/1.0/cgi/eod/?' + history_query
+    history = get_json(history_url)
+    if not isinstance(history, dict) or not history:
+        raise HTTPException(502, 'Sparcero returnerede ingen historiske kursdata.')
+
+    currency, bars = next(iter(history.items()))
+    if not isinstance(bars, dict) or not bars:
+        raise HTTPException(502, 'Sparcero returnerede ingen daglige kursrækker.')
+    dates = sorted(bars.keys())
+    latest_date = dates[-1]
+    latest_bar = bars[latest_date]
+    return {
+        'provider': 'Sparcero',
+        'symbol': clean_symbol,
+        'exchange': clean_mic,
+        'isin': isin,
+        'currency': currency,
+        'rows_returned': len(bars),
+        'latest_date': latest_date,
+        'latest_close': latest_bar.get('c'),
+        'test': 'success',
+    }
+
 @app.get('/health')
 def health():
     return {'status':'ok'}
