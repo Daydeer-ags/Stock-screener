@@ -61,33 +61,74 @@ def score_stock(ret1m, ret3m, ret1w, rsi, above50, above200, relvol):
     if relvol is not None: add((relvol - 0.5) * 65, 5)
     return round(sum(parts) / sum(weights)) if weights else None
 
+
 def analyse_frame(ticker, df):
     if df is None or df.empty or 'Close' not in df:
         return None
-    close = df['Close'].dropna()
-    volume = df['Volume'].dropna() if 'Volume' in df else pd.Series(dtype=float)
+
+    close = pd.to_numeric(df['Close'], errors='coerce').dropna()
+
     if len(close) < 30:
         return None
+
     last = safe_num(close.iloc[-1])
     if last is None or last <= 0:
         return None
+
     def ret(days):
-        if len(close) <= days: return None
+        if len(close) <= days:
+            return None
         base = safe_num(close.iloc[-(days + 1)])
         return (last / base - 1) * 100 if base and base > 0 else None
+
     ma50 = safe_num(close.tail(50).mean()) if len(close) >= 50 else None
     ma200 = safe_num(close.tail(200).mean()) if len(close) >= 200 else None
+
     rsi = calc_rsi(close)
-    avg = safe_num(volume.tail(20).mean()) if len(volume) >= 20 else None
-    vol = safe_num(volume.iloc[-1]) if len(volume) else None
-    rv = vol / avg if vol is not None and avg and avg > 0 else None
+
+    # Relativ volumen: seneste handelsdag sammenlignes
+    # med de 20 foregående handelsdage.
+    rv = None
+
+    if 'Volume' in df:
+        volume = pd.to_numeric(df['Volume'], errors='coerce')
+        volume = volume.reindex(close.index)
+
+        if len(volume) >= 21:
+            latest_volume = safe_num(volume.iloc[-1])
+            previous_volumes = volume.iloc[-21:-1]
+
+            # Kræv 20 gyldige volumendage uden datoforskydning.
+            if (
+                latest_volume is not None
+                and len(previous_volumes) == 20
+                and previous_volumes.notna().all()
+            ):
+                avg_volume = safe_num(previous_volumes.mean())
+
+                if avg_volume is not None and avg_volume > 0:
+                    rv = latest_volume / avg_volume
+
     w, m, q = ret(5), ret(21), ret(63)
+
     a50 = bool(last > ma50) if ma50 is not None else None
     a200 = bool(last > ma200) if ma200 is not None else None
-    return {'ticker':ticker, 'price':last, 'currency':'',
-        'return_1w':safe_num(w), 'return_1m':safe_num(m), 'return_3m':safe_num(q),
-        'rsi':rsi, 'ma50':ma50, 'ma200':ma200, 'above50':a50, 'above200':a200,
-        'relative_volume':safe_num(rv), 'score':score_stock(m,q,w,rsi,a50,a200,rv)}
+
+    return {
+        'ticker': ticker,
+        'price': last,
+        'currency': '',
+        'return_1w': safe_num(w),
+        'return_1m': safe_num(m),
+        'return_3m': safe_num(q),
+        'rsi': rsi,
+        'ma50': ma50,
+        'ma200': ma200,
+        'above50': a50,
+        'above200': a200,
+        'relative_volume': safe_num(rv),
+        'score': score_stock(m, q, w, rsi, a50, a200, rv)
+    }
 
 @app.get('/')
 def index():
