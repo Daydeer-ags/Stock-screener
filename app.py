@@ -93,6 +93,37 @@ def index():
 def defaults():
     return {'tickers':DEFAULT_TICKERS}
 
+
+@app.get('/api/search')
+def search_stocks(q: str = Query(..., min_length=1, max_length=80)):
+    """Search Yahoo Finance by company name or ticker and return selectable symbols."""
+    query = q.strip()
+    if not query:
+        return {'results': []}
+    try:
+        search = yf.Search(query, max_results=10, news_count=0, lists_count=0)
+        if isinstance(search, dict):
+            quotes = search.get('quotes', [])
+        else:
+            quotes = getattr(search, 'quotes', []) or []
+        results = []
+        seen = set()
+        for item in quotes:
+            if not isinstance(item, dict):
+                continue
+            symbol = (item.get('symbol') or '').strip().upper()
+            quote_type = (item.get('quoteType') or '').upper()
+            if not symbol or symbol in seen or quote_type not in ('EQUITY', 'ETF'):
+                continue
+            seen.add(symbol)
+            name = item.get('shortname') or item.get('longname') or item.get('displayName') or symbol
+            exchange = item.get('exchDisp') or item.get('exchange') or ''
+            results.append({'symbol': symbol, 'name': str(name), 'exchange': str(exchange), 'type': quote_type})
+        return {'results': results}
+    except Exception as exc:
+        print(f'Stock search failed for {query!r}: {exc}', flush=True)
+        raise HTTPException(502, 'Aktiesøgningen kunne ikke gennemføres lige nu. Prøv igen om lidt.')
+
 @app.get('/api/screen')
 def screen(tickers: str = Query(','.join(DEFAULT_TICKERS))):
     global _last_request, _blocked_until
