@@ -253,11 +253,13 @@ def screen(tickers: str = Query(','.join(DEFAULT_TICKERS))):
         raise HTTPException(503, 'En hentning er allerede i gang. Prøv igen senere.')
     try:
         failed = []
+        cached = True
         for ticker in requested:
             now = time.time()
             entry = _cache.get(ticker)
             if entry and now - entry['time'] < CACHE_SECONDS:
                 continue
+            cached = False
             if now < _blocked_until:
                 failed.append(ticker)
                 continue
