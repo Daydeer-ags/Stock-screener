@@ -290,10 +290,16 @@ def screen(tickers: str = Query(','.join(DEFAULT_TICKERS))):
                 results.append(row)
         if not results:
             raise HTTPException(503, 'Ingen aktiedata tilgængelige. Se Render Logs og prøv igen senere.')
-        results.sort(key=lambda x: x['score'] if x['score'] is not None else -1, reverse=True)
-        return {'updated_at':datetime.now(timezone.utc).isoformat(), 'cached':not failed,
-            'results':results, 'failed':failed,
-            'retry_after_seconds':max(0, math.ceil(_blocked_until - time.time()))}
+        return {
+            'model_version': MODEL_VERSION,
+            'updated_at': datetime.now(timezone.utc).isoformat(),
+            'cached': cached,
+            'results': results,
+            'failed': failed,
+            'retry_after_seconds': max(
+                0, math.ceil(_blocked_until - time.time())
+            )
+        }
     finally:
         _lock.release()
 
